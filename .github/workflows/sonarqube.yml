@@ -62,9 +62,9 @@ jobs:
     runs-on: homelab-mirage
     container:
       # Gepinnt auf den Digest, nicht auf ein Tag: ein Tag laesst sich
-      # umhaengen, ein Digest nicht. Gebaut von .github/workflows/
-      # ci-base-image.yml im Repository h2868358.stratoserver.net; der Build
-      # schreibt die Zeile ins Job-Summary. Renovate hebt den Digest an.
+      # umhaengen, ein Digest nicht. Gebaut im Repository MarcJose/ci-base;
+      # der Build schreibt die Zeile ins Job-Summary. Renovate hebt den
+      # Digest an.
       #
       # Das Image bringt ca-certificates, curl, git, unzip, jq, python3 und
       # python3-venv mit. Bis zum 12.09.2026 stand hier ein nacktes
@@ -78,7 +78,7 @@ jobs:
       # ohne passendes Wheel haette pip aus dem Quelltext bauen muessen. In
       # ubuntu:26.04 laeuft Python 3.14.4, und semgrep 1.176.0 installiert
       # dort sauber - gemessen am 12.09.2026 in einem Container.
-      image: ghcr.io/marcjose/h2868358.stratoserver.net/ci-base@sha256:6de09e7cfb219d0ff730b52c5a99f1893f7a14b947d15dbfba322e1e13e7409d
+      image: ghcr.io/marcjose/ci-base@sha256:ebb7fb67e14d0e0125f90fc773610477d901df5a18abe1a5771748dc9d84453f
     steps:
       # Auf den Commit gepinnt, nicht auf das bewegliche Tag: Ein Tag lässt
       # sich umhängen, ein SHA nicht. Renovate hebt beides gemeinsam an.
