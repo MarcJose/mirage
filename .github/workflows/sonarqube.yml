@@ -82,7 +82,7 @@ jobs:
       # ohne passendes Wheel haette pip aus dem Quelltext bauen muessen. In
       # ubuntu:26.04 laeuft Python 3.14.4, und semgrep 1.176.0 installiert
       # dort sauber - gemessen am 12.09.2026 in einem Container.
-      image: ghcr.io/marcjose/ci-base:26.04@sha256:ebb7fb67e14d0e0125f90fc773610477d901df5a18abe1a5771748dc9d84453f
+      image: ghcr.io/marcjose/ci-base:26.04@sha256:de281adafaaffbce0e3e0c61e4ff50844d7a887316b4a517e22c98fedba8c08a
     steps:
       # Auf den Commit gepinnt, nicht auf das bewegliche Tag: Ein Tag lässt
       # sich umhängen, ein SHA nicht. Renovate hebt beides gemeinsam an.
