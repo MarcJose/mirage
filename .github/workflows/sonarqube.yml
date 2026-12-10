@@ -93,6 +93,34 @@ jobs:
           # "neuer Code"-Auswertung wird wertlos.
           fetch-depth: 0
 
+      # Clippy für den Rust-Sensor von SonarQube. Der ruft selbst
+      # `cargo clippy` auf, mit genau den Lints, die im Qualitätsprofil aktiv
+      # sind. Ohne cargo im Container meldete er bei jeder Analyse "Cannot run
+      # program cargo" und lieferte keinen einzigen Clippy-Fund (bemerkt am
+      # 10.12.2026). In diesem Repository läuft Clippy sonst nirgends, anders
+      # als in cora, wo ci.yml es mit -D warnings erzwingt.
+      #
+      # build-essential, weil Abhängigkeiten C-Code übersetzen (rustls, ring),
+      # pkg-config für deren Build-Skripte. ci-base bringt beides nicht mit.
+      #
+      # Die Bedingung hält die Schritte aus Repositories ohne Rust heraus, falls
+      # diese Datei wie die übrigen dorthin kopiert wird.
+      - name: Rust-Werkzeuge für Clippy
+        if: hashFiles('Cargo.toml') != ''
+        run: |
+          set -euo pipefail
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends build-essential pkg-config
+
+      # Auf einen Commit gepinnt, der mindestens eine Woche alt war
+      # (minimumReleaseAge). Mit SHA statt Branch braucht die Action die
+      # Toolchain als Eingabe.
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master, 15.11.2026
+        if: hashFiles('Cargo.toml') != ''
+        with:
+          toolchain: stable
+          components: clippy
+
       - name: SonarQube-Analyse
         env:
           # Service sonarqube-sonarqube im Namespace sonarqube, Port 9000 —
