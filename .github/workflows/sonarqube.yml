@@ -93,12 +93,17 @@ jobs:
           # "neuer Code"-Auswertung wird wertlos.
           fetch-depth: 0
 
-      # Clippy für den Rust-Sensor von SonarQube. Der ruft selbst
-      # `cargo clippy` auf, mit genau den Lints, die im Qualitätsprofil aktiv
-      # sind. Ohne cargo im Container meldete er bei jeder Analyse "Cannot run
-      # program cargo" und lieferte keinen einzigen Clippy-Fund (bemerkt am
-      # 10.12.2026). In diesem Repository läuft Clippy sonst nirgends, anders
-      # als in cora, wo ci.yml es mit -D warnings erzwingt.
+      # Clippy für SonarQube. Ohne cargo im Container meldete der Rust-Sensor
+      # bei jeder Analyse "Cannot run program cargo" und lieferte keinen
+      # einzigen Clippy-Fund (bemerkt am 10.12.2026). In diesem Repository
+      # läuft Clippy sonst nirgends, anders als in cora, wo ci.yml es mit
+      # -D warnings erzwingt.
+      #
+      # Clippy läuft in einem eigenen Schritt OHNE Secrets, und der Scanner
+      # liest nur dessen JSON-Bericht ein. Den eingebauten Sensor, der cargo
+      # selbst aufruft, schaltet die Analyse unten ab: Er liefe im Schritt mit
+      # SONAR_TOKEN, und Build-Skripte und Proc-Macros jeder Abhängigkeit
+      # könnten das Token aus der Umgebung lesen.
       #
       # build-essential, weil Abhängigkeiten C-Code übersetzen (rustls, ring),
       # pkg-config für deren Build-Skripte. ci-base bringt beides nicht mit.
@@ -120,6 +125,16 @@ jobs:
         with:
           toolchain: stable
           components: clippy
+
+      # Nur Warnungen, kein -D warnings: Das hier ist ein Bericht, kein Tor.
+      # Scheitert die Übersetzung, scheitert der Schritt sichtbar, statt eine
+      # Analyse ohne Clippy als vollständig auszugeben.
+      - name: Clippy-Bericht
+        if: hashFiles('Cargo.toml') != ''
+        run: |
+          set -euo pipefail
+          cargo clippy --all-targets --message-format=json > clippy-report.json
+          echo "Clippy-Meldungen: $(grep -c '"reason":"compiler-message"' clippy-report.json || true)"
 
       - name: SonarQube-Analyse
         env:
@@ -147,4 +162,6 @@ jobs:
             -Dsonar.projectKey="${{ github.event.repository.name }}" \
             -Dsonar.projectName="${{ github.event.repository.name }}" \
             -Dsonar.sources=. \
-            -Dsonar.scm.provider=git
+            -Dsonar.scm.provider=git \
+            -Dsonar.rust.clippy.enabled=false \
+            -Dsonar.rust.clippyReport.reportPaths=clippy-report.json
