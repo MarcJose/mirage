@@ -5,7 +5,15 @@
 # nach, Semgrep liest den Quelltext statt der Historie. Dieselbe Aufteilung
 # wie in scripts/scan.sh im Cluster-Repo.
 #
-# Drei Randbedingungen kommen vom Runner, nicht von den Werkzeugen:
+# Seit 10.12.2026 auf GitHubs Runnern: Öffentliche Repositories laufen nicht
+# mehr auf dem eigenen Cluster. Ein Self-hosted-Runner in einem öffentlichen
+# Repository ist ein Weg in den Cluster, sobald ein Workflow ohne die
+# Fork-Sperre unten dazukommt. Die drei Randbedingungen unten
+# stammen von dort und gelten hier nicht mehr; der Job-Container und die
+# Binaries statt Actions bleiben trotzdem, damit die Datei den privaten
+# Repositories gleicht.
+#
+# Drei Randbedingungen kamen vom Runner, nicht von den Werkzeugen:
 #
 #   1. ACTIONS_RUNNER_REQUIRE_JOB_CONTAINER=true — jeder Job MUSS ein
 #      container: haben, sonst schlägt er fehl, bevor ein Step läuft.
@@ -75,7 +83,7 @@ jobs:
     if: >-
       github.event_name != 'pull_request' ||
       github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: homelab-mirage
+    runs-on: ubuntu-latest
     container:
       # Gepinnt auf den Digest: ein Tag laesst sich umhaengen, ein Digest
       # nicht. Gebaut im Repository MarcJose/ci-base; der Build schreibt die
@@ -135,7 +143,7 @@ jobs:
     if: >-
       github.event_name != 'pull_request' ||
       github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: homelab-mirage
+    runs-on: ubuntu-latest
     container:
       # Gepinnt auf den Digest: ein Tag laesst sich umhaengen, ein Digest
       # nicht. Gebaut im Repository MarcJose/ci-base; der Build schreibt die
@@ -201,7 +209,7 @@ jobs:
     if: >-
       github.event_name != 'pull_request' ||
       github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: homelab-mirage
+    runs-on: ubuntu-latest
     container:
       # Gepinnt auf den Digest: ein Tag laesst sich umhaengen, ein Digest
       # nicht. Gebaut im Repository MarcJose/ci-base; der Build schreibt die
