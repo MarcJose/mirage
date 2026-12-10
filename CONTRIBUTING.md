@@ -49,6 +49,9 @@ This project adheres to a code of conduct that all contributors are expected to 
 - **Run tests with output**: `cargo test -- --nocapture`
 - **Run tests with coverage**: `cargo tarpaulin`
 
+`cargo tarpaulin` and `cargo deny` are cargo subcommands, not crate dependencies.
+Install them once with `cargo install cargo-tarpaulin cargo-deny`.
+
 ### Running
 
 ```bash
